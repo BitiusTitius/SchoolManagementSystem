@@ -40,7 +40,7 @@
                 {% if submission.file_path %}
                     <div class="alert alert-info">
                         You have already uploaded a file.
-                        <a href="{% url 'student_file_download' submission.submission_id %}">
+                        <a href="{% url 'submission_file_download' submission.submission_id %}">
                             Download your current submission
                         </a>.
                     </div>

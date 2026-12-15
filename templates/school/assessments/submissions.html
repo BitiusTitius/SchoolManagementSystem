@@ -75,6 +75,7 @@
                     <th>Status</th>
                     <th>Score</th>
                     <th>Feedback</th>
+                    <th>File</th>
                     <th></th>
                 </tr>
             </thead>
@@ -101,6 +102,14 @@
                             {% endif %}
                         </td>
                         <td>{{ submission.grade.feedback|default:"—"|truncatechars:55 }}</td>
+                        <td>
+                            {% if submission.file_path %}
+                                <a href="{% url 'submission_file_download' submission.submission_id %}"
+                                   class="btn btn-sm btn-outline-primary">Download</a>
+                            {% else %}
+                                <span class="text-secondary">Not uploaded</span>
+                            {% endif %}
+                        </td>
                         <td class="text-end">
                             <a href="{% url 'grade_edit' submission.submission_id %}"
                                class="btn btn-sm btn-outline-primary">
@@ -110,7 +119,7 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="6" class="text-center text-secondary py-4">
+                        <td colspan="7" class="text-center text-secondary py-4">
                             No submission records yet. Generate records to get started.
                         </td>
                     </tr>

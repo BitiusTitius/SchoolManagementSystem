@@ -234,7 +234,7 @@
                             <td>{{ s.grade.feedback|default:"—" }}</td>
                             <td>
                                 {% if s.is_submitted %}
-                                    <a href="{% url 'student_file_download' s.submission_id %}" class="btn btn-sm btn-outline-primary mb-1">Download</a>
+                                    <a href="{% url 'submission_file_download' s.submission_id %}" class="btn btn-sm btn-outline-primary mb-1">Download</a>
                                 {% endif %}
                                 {% if s.status != "Graded" %}
                                     <a href="{% url 'student_submission' s.submission_id %}" class="btn btn-sm btn-primary">

@@ -52,6 +52,7 @@ urlpatterns = [
     path("portal/student/", student_portal, name="student_portal"),
     path("portal/student/submissions/<int:submission_id>/", student_submission, name="student_submission"),
     path("portal/student/submissions/<int:submission_id>/download/", student_file_download, name="student_file_download"),
+    path("submissions/<int:submission_id>/download/", student_file_download, name="submission_file_download"),
     path("portal/guardian/", guardian_portal, name="guardian_portal"),
     path("portal/guardian/tuition/<int:tuition_id>/pay/", guardian_tuition_payment, name="guardian_tuition_payment"),
     path("portal/teacher/", teacher_portal, name="teacher_portal"),

@@ -200,63 +200,6 @@ def student_portal(request):
     for record in tuition_records:
         record.balance = record.amount_due - record.total_paid
 
-    # Build a summary for each child linked to this guardian.
-    for child in children:
-        attendance_stats = Attendance.objects.filter(
-            class_placement__student=child
-        ).aggregate(
-            total=Count("pk"),
-            attended=Count(
-                "pk",
-                filter=Q(status__in=["Present", "Late"]),
-            ),
-        )
-
-        total_attendance = attendance_stats["total"] or 0
-        attended = attendance_stats["attended"] or 0
-
-        attendance_rate = (
-            round(attended * 100 / total_attendance, 1)
-            if total_attendance else None
-        )
-
-        graded_scores = Submission.objects.filter(
-            class_placement__student=child,
-            grade__score__isnull=False,
-        ).values_list(
-            "grade__score",
-            "assessment__max_score",
-        )
-
-        percentages = [
-            (Decimal(score) * Decimal("100")) / Decimal(max_score)
-            for score, max_score in graded_scores
-            if score is not None and max_score is not None and max_score > 0
-        ]
-
-        average_score = (
-            round(sum(percentages) / len(percentages), 1)
-            if percentages else None
-        )
-
-        outstanding = sum(
-            (
-                record.balance
-                for record in tuition_records
-                if record.class_placement.student_id == child.student_number
-                and record.balance > 0
-            ),
-            Decimal("0.00"),
-        )
-
-        child.portal_summary = {
-            "attendance_rate": attendance_rate,
-            "attendance_total": total_attendance,
-            "average_score": average_score,
-            "graded_assessments": len(percentages),
-            "outstanding_balance": outstanding,
-        }
-
     payments = Payment.objects.filter(
         tuition__class_placement__student=student
     ).select_related(
@@ -560,17 +503,28 @@ def student_file_download(request, submission_id):
     from django.http import FileResponse, Http404, HttpResponseForbidden
     from django.shortcuts import get_object_or_404
 
-    from school.models import Student, Submission
+    # Administrators may access every submission.
+    if AdminProfile.objects.filter(user=request.user).exists():
+        permitted_submissions = Submission.objects.all()
 
-    try:
-        student = Student.objects.get(user=request.user)
-    except Student.DoesNotExist:
-        return HttpResponseForbidden("Student access required.")
+    # Students may access only their own submissions.
+    elif Student.objects.filter(user=request.user).exists():
+        permitted_submissions = Submission.objects.filter(
+            class_placement__student__user=request.user
+        )
+
+    # Teachers may access submissions for assessments they teach.
+    elif Teacher.objects.filter(user=request.user).exists():
+        permitted_submissions = Submission.objects.filter(
+            assessment__teaching__teacher__user=request.user
+        )
+
+    else:
+        return HttpResponseForbidden("School role access required.")
 
     submission = get_object_or_404(
-        Submission,
+        permitted_submissions,
         submission_id=submission_id,
-        class_placement__student=student,
     )
 
     file_path = submission.file_path
