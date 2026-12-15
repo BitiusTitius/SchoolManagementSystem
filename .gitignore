@@ -1,0 +1,33 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# User uploads and generated files
+media/
+staticfiles/
+
+# Local databases and data dumps
+*.sqlite3
+*.db
+*_backup.sql
+database.sql
+*.dump
+
+# Backups and editor files
+*.bak
+*.old
+*.orig
+*.pre-*
+*~
+.DS_Store
+
+# Logs
+*.log

@@ -1,0 +1,103 @@
+
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Dashboard | School Management System{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-header d-print-none mb-4">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">Dashboard</h2>
+            <div class="text-secondary mt-1">
+                Overview of your school's operations.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row row-deck row-cards">
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="subheader">Students</div>
+                <div class="h1 mb-0">{{ student_count }}</div>
+                <div class="text-secondary mt-2">Registered students</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="subheader">Teachers</div>
+                <div class="h1 mb-0">{{ teacher_count }}</div>
+                <div class="text-secondary mt-2">Registered teachers</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="subheader">Guardians</div>
+                <div class="h1 mb-0">{{ guardian_count }}</div>
+                <div class="text-secondary mt-2">Registered guardians</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="subheader">Classes</div>
+                <div class="h1 mb-0">{{ class_count }}</div>
+                <div class="text-secondary mt-2">Registered classes</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="subheader">Subjects</div>
+                <div class="h1 mb-0">{{ subject_count }}</div>
+                <div class="text-secondary mt-2">Available subjects</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="subheader">Attendance Records</div>
+                <div class="h1 mb-0">{{ attendance_count }}</div>
+                <div class="text-secondary mt-2">Recorded attendance entries</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="subheader">Tuition Records</div>
+                <div class="h1 mb-0">{{ tuition_count }}</div>
+                <div class="text-secondary mt-2">Registered tuition entries</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="subheader">Payments</div>
+                <div class="h1 mb-0">{{ payment_count }}</div>
+                <div class="text-secondary mt-2">Recorded payments</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

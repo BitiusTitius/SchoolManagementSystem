@@ -1,0 +1,98 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_content %}
+<div class="page-header d-print-none mb-3">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">Attendance</h2>
+            <div class="text-secondary">View and manage student attendance records.</div>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'attendance_bulk' %}" class="btn btn-primary">
+                <i class="ti ti-clipboard-check me-1"></i> Take Attendance
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Class</label>
+                <select name="class" class="form-select">
+                    <option value="">All classes</option>
+                    {% for school_class in classes %}
+                        <option value="{{ school_class.pk }}"
+                            {% if selected_class == school_class.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ school_class.class_name }} — {{ school_class.academic_year }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date</label>
+                <input type="date" name="date" class="form-control" value="{{ selected_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Search student</label>
+                <input type="text" name="search" class="form-control"
+                       value="{{ search }}" placeholder="Name or student number">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-outline-primary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Student number</th>
+                    <th>Class</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in records %}
+                    <tr>
+                        <td>{{ record.date_attended|date:"d M Y" }}</td>
+                        <td>{{ record.class_placement.student.user.first_name }}
+                            {{ record.class_placement.student.user.last_name }}</td>
+                        <td>{{ record.class_placement.student.student_number }}</td>
+                        <td>{{ record.class_placement.school_class.class_name }}</td>
+                        <td>
+                            {% if record.status == "Present" %}
+                                <span class="badge bg-success-lt">Present</span>
+                            {% elif record.status == "Late" %}
+                                <span class="badge bg-warning-lt">Late</span>
+                            {% elif record.status == "Excused" %}
+                                <span class="badge bg-info-lt">Excused</span>
+                            {% else %}
+                                <span class="badge bg-danger-lt">Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-secondary py-4">
+                            No attendance records found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock dashboard_content %}

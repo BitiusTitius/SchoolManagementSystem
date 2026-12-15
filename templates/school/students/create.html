@@ -1,0 +1,118 @@
+
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Add Student | School Management System{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-header mb-4">
+    <div>
+        <h2 class="page-title">Add Student</h2>
+        <div class="text-secondary">
+            Register a new student account.
+        </div>
+    </div>
+</div>
+
+{% for message in messages %}
+<div class="alert {% if message.tags == 'success' %}alert-success{% else %}alert-danger{% endif %}">
+    {{ message }}
+</div>
+{% endfor %}
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Personal information</h3>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Student number</label>
+                    <input
+                        type="text"
+                        name="student_number"
+                        class="form-control"
+                        maxlength="10"
+                        minlength="10"
+                        required
+                    >
+                    <small class="form-hint">Exactly 10 characters.</small>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Gender</label>
+                    <select name="gender" class="form-select" required>
+                        <option value="X">Unspecified</option>
+                        <option value="M">Male</option>
+                        <option value="F">Female</option>
+                        <option value="NB">Non-binary</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">First name</label>
+                    <input type="text" name="first_name"
+                           class="form-control" maxlength="20" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Last name</label>
+                    <input type="text" name="last_name"
+                           class="form-control" maxlength="30" required>
+                </div>
+
+                <div class="col-12 mb-3">
+                    <label class="form-label">Email address</label>
+                    <input type="email" name="email"
+                           class="form-control" maxlength="255" required>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-header">
+            <h3 class="card-title">Account credentials</h3>
+        </div>
+
+        <div class="card-body">
+            <div class="row">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password"
+                           class="form-control"
+                           autocomplete="new-password" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Confirm password</label>
+                    <input type="password" name="password_confirm"
+                           class="form-control"
+                           autocomplete="new-password" required>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card-footer text-end">
+            <a href="{% url 'student_list' %}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Create student
+            </button>
+        </div>
+    </div>
+
+</form>
+
+{% endblock %}

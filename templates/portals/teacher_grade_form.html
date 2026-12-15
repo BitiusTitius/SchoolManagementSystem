@@ -1,0 +1,21 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Grade Submission{% endblock %}
+{% block portal_content %}
+<div class="page-header mb-4">
+    <h2 class="page-title">Grade Submission</h2>
+    <p class="text-secondary">
+        {{ submission.class_placement.student.user.get_full_name }} —
+        {{ submission.assessment.title }}
+    </p>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary">Save Grade</button>
+            <a href="{% url 'teacher_submission_list' submission.assessment.assessment_id %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

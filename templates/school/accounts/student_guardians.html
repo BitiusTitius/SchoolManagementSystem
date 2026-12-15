@@ -1,0 +1,117 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Student Guardians | School Management System{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-header mb-4">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">Manage Guardians</h2>
+            <div class="text-secondary">
+                {{ student.user.get_full_name }} — {{ student.student_number }}
+            </div>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'account_detail' 'students' student.student_number %}"
+               class="btn btn-outline-secondary">
+                Back to student
+            </a>
+        </div>
+    </div>
+</div>
+
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+
+<div class="card mb-3">
+    <div class="card-header">
+        <h3 class="card-title">Linked guardians</h3>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Guardian</th>
+                    <th>Guardian number</th>
+                    <th>Relationship</th>
+                    <th>Primary contact</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for link in links %}
+                <tr>
+                    <td>{{ link.guardian.user.get_full_name }}</td>
+                    <td>{{ link.guardian.guardian_number }}</td>
+                    <td>{{ link.relationship_type|default:"—" }}</td>
+                    <td>
+                        {% if link.is_primary %}
+                        <span class="badge bg-success">Primary</span>
+                        {% else %}
+                        <span class="text-secondary">Secondary</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post"
+                              action="{% url 'student_guardian_remove' student.student_number link.guardian.guardian_number %}"
+                              onsubmit="return confirm('Remove this guardian relationship?');">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger"
+                                    type="submit">
+                                Remove
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-secondary py-4">
+                        No guardians linked to this student.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Link a guardian</h3>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="card-body">
+            {% for field in form %}
+            <div class="mb-3">
+                {% if field.field.widget.input_type == "checkbox" %}
+                <label class="form-check">
+                    {{ field }}
+                    <span class="form-check-label">{{ field.label }}</span>
+                </label>
+                {% else %}
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% endif %}
+
+                {% for error in field.errors %}
+                <div class="text-danger small">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="card-footer text-end">
+            <button type="submit" class="btn btn-primary">
+                Link guardian
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

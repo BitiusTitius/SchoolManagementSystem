@@ -1,0 +1,80 @@
+{% extends "portals/base_portal.html" %}
+
+{% block title %}Submit Assignment{% endblock %}
+
+{% block portal_content %}
+<div class="page-header mb-4">
+    <div>
+        <a href="{% url 'student_portal' %}" class="text-secondary">
+            ← Back to Student Portal
+        </a>
+        <h2 class="page-title mt-2">Submit Assignment</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    {{ submission.assessment.title|default:"Assessment" }}
+                </h3>
+            </div>
+
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Subject:</strong>
+                    {{ submission.assessment.teaching.subject }}
+                </div>
+
+                <div class="mb-3">
+                    <strong>Class:</strong>
+                    {{ submission.assessment.teaching.school_class }}
+                </div>
+
+                <div class="mb-3">
+                    <strong>Deadline:</strong>
+                    {{ submission.assessment.date_due|default:"Not specified" }}
+                </div>
+
+                {% if submission.file_path %}
+                    <div class="alert alert-info">
+                        You have already uploaded a file.
+                        <a href="{% url 'student_file_download' submission.submission_id %}">
+                            Download your current submission
+                        </a>.
+                    </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Assignment File</label>
+                        <input
+                            type="file"
+                            name="assignment_file"
+                            class="form-control"
+                            accept=".pdf,.doc,.docx,.txt"
+                            required
+                        >
+                        <small class="form-hint">
+                            Accepted formats: PDF, DOC, DOCX and TXT.
+                            Maximum file size: 10 MB.
+                        </small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Upload Assignment
+                    </button>
+
+                    <a href="{% url 'student_portal' %}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

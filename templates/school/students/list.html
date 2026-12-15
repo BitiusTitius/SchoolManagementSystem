@@ -1,0 +1,129 @@
+
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}Students | School Management System{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-header d-print-none mb-4">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">Students</h2>
+            <div class="text-secondary mt-1">
+                Manage registered student accounts.
+            </div>
+        </div>
+
+        <div class="col-auto">
+            <a href="{% url 'student_create' %}" class="btn btn-primary">
+                Add student
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Student directory</h3>
+    </div>
+
+    <div class="card-body border-bottom py-3">
+        <form method="get">
+            <div class="row g-2">
+                <div class="col">
+                    <input
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search by name, student number or email..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <div class="col-auto">
+                    <button class="btn btn-primary" type="submit">
+                        Search
+                    </button>
+
+                    <a href="{% url 'student_list' %}"
+                       class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Student number</th>
+                    <th>First name</th>
+                    <th>Last name</th>
+                    <th>Email</th>
+                    <th>Gender</th>
+                    <th class="w-1">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for student in page_obj %}
+                <tr>
+                    <td>{{ student.student_number }}</td>
+                    <td>{{ student.user.first_name }}</td>
+                    <td>{{ student.user.last_name }}</td>
+                    <td>{{ student.user.email }}</td>
+                    <td>{{ student.user.get_gender_display }}</td>
+                    <td>
+                        <a href="#" class="btn btn-sm btn-outline-secondary">
+                            Edit
+                        </a>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-secondary py-4">
+                        No students found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer d-flex align-items-center">
+        <p class="m-0 text-secondary">
+            Showing {{ page_obj.start_index|default:0 }}
+            to {{ page_obj.end_index|default:0 }}
+            of {{ page_obj.paginator.count }} students
+        </p>
+
+        <ul class="pagination m-0 ms-auto">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}&search={{ search }}">
+                    Previous
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}&search={{ search }}">
+                    Next
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+
+{% endblock %}

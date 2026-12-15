@@ -1,0 +1,63 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_content %}
+<div class="page-header d-print-none mb-3">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">{{ config.title }}</h2>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'academic_create' module %}" class="btn btn-primary">
+                <i class="ti ti-plus"></i> Add {{ config.title|slice:":-1" }}
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    {% if module == "years" %}
+                        <th>ID</th><th>Name</th><th>Start date</th><th>End date</th>
+                    {% elif module == "subjects" %}
+                        <th>Subject ID</th><th>Subject name</th>
+                    {% else %}
+                        <th>Class ID</th><th>Class name</th><th>Academic year</th>
+                        <th>Grade</th><th>Homeroom teacher</th>
+                    {% endif %}
+                    <th class="w-1">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        {% for value in row.values %}
+                            <td>{{ value }}</td>
+                        {% endfor %}
+                        <td>
+                            <a href="{% url 'academic_edit' module row.identifier %}"
+                               class="btn btn-sm btn-outline-primary">
+                                Edit
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-4">
+                            No records found.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

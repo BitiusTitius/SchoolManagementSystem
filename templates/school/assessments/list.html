@@ -1,0 +1,85 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_content %}
+<div class="page-header mb-3">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">Assessments</h2>
+            <div class="text-secondary">Manage tests, assignments and other assessments.</div>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'assessment_create' %}" class="btn btn-primary">
+                <i class="ti ti-plus me-1"></i> Create Assessment
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="d-flex gap-2">
+            <input type="search" name="search" class="form-control"
+                   placeholder="Search title, subject, class or teacher..."
+                   value="{{ search }}">
+            <button class="btn btn-outline-primary">Search</button>
+            <a href="{% url 'assessment_list' %}" class="btn btn-outline-secondary">Reset</a>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>Assessment</th>
+                    <th>Class</th>
+                    <th>Subject</th>
+                    <th>Teacher</th>
+                    <th>Semester</th>
+                    <th>Max score</th>
+                    <th>Due date</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assessment in assessments %}
+                    <tr>
+                        <td>
+                            <strong>{{ assessment.title|default:"Untitled" }}</strong>
+                            <div class="text-secondary small">{{ assessment.type|default:"—" }}</div>
+                        </td>
+                        <td>{{ assessment.teaching.school_class.class_name }}</td>
+                        <td>{{ assessment.teaching.subject.subject_name }}</td>
+                        <td>
+                            {{ assessment.teaching.teacher.user.first_name }}
+                            {{ assessment.teaching.teacher.user.last_name }}
+                        </td>
+                        <td>{{ assessment.semester|default:"—" }}</td>
+                        <td>{{ assessment.max_score|default:"—" }}</td>
+                        <td>{{ assessment.date_due|date:"d M Y"|default:"—" }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'submission_list' assessment.assessment_id %}"
+                               class="btn btn-sm btn-outline-primary">Submissions</a>
+                            <a href="{% url 'assessment_edit' assessment.assessment_id %}"
+                               class="btn btn-sm btn-outline-secondary">Edit</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-secondary py-4">
+                            No assessments have been created yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock dashboard_content %}

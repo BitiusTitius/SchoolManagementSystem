@@ -1,0 +1,187 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}{{ config.singular }} Profile | School Management System{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-header mb-4">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">{{ account.user.get_full_name }}</h2>
+            <div class="text-secondary">{{ config.singular }} profile</div>
+        </div>
+        <div class="col-auto">
+            {% if role == "students" %}
+            <a href="{% url 'student_guardians' number %}"
+               class="btn btn-outline-primary">Manage guardians</a>
+            {% endif %}
+            <a href="{% url 'account_edit' role number %}"
+               class="btn btn-primary">Edit account</a>
+            <a href="{% url 'role_list' role %}"
+               class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+</div>
+
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Personal information</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <div class="text-secondary">Identification number</div>
+                <strong>{{ number }}</strong>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="text-secondary">Full name</div>
+                <strong>{{ account.user.get_full_name }}</strong>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="text-secondary">Email address</div>
+                <strong>{{ account.user.email }}</strong>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="text-secondary">Gender</div>
+                <strong>{{ account.user.get_gender_display }}</strong>
+            </div>
+            <div class="col-md-6 mb-3">
+                <div class="text-secondary">Account status</div>
+                {% if account.user.is_active %}
+                <span class="badge bg-success">Active</span>
+                {% else %}
+                <span class="badge bg-secondary">Inactive</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="card-footer">
+        <form method="post"
+              action="{% url 'account_toggle_active' role number %}"
+              onsubmit="return confirm('Are you sure you want to change this account status?');">
+            {% csrf_token %}
+            {% if account.user.is_active %}
+            <button class="btn btn-outline-danger" type="submit">
+                Deactivate account
+            </button>
+            {% else %}
+            <button class="btn btn-success" type="submit">
+                Reactivate account
+            </button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+{% if role == "students" %}
+<div class="card mt-3">
+    <div class="card-header">
+        <h3 class="card-title">Guardians</h3>
+    </div>
+    <div class="table-responsive">
+        <table class="table card-table">
+            <thead>
+                <tr>
+                    <th>Guardian</th>
+                    <th>Guardian number</th>
+                    <th>Relationship</th>
+                    <th>Primary contact</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for link in guardian_links %}
+                <tr>
+                    <td>{{ link.guardian.user.get_full_name }}</td>
+                    <td>{{ link.guardian.guardian_number }}</td>
+                    <td>{{ link.relationship_type|default:"—" }}</td>
+                    <td>
+                        {% if link.is_primary %}
+                        Yes
+                        {% else %}
+                        No
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-secondary text-center">
+                        No guardians linked to this student.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% if role == "guardians" %}
+<div class="card mt-3">
+    <div class="card-header">
+        <h3 class="card-title">Students under this guardian</h3>
+    </div>
+    <div class="card-body border-bottom">
+        <form method="post" action="{% url 'guardian_student_add' number %}">
+            {% csrf_token %}
+            <div class="row align-items-end">
+                <div class="col-md-5 mb-3">
+                    <label class="form-label" for="id_student">Student</label>
+                    {{ student_link_form.student }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label" for="id_relationship_type">Relationship</label>
+                    {{ student_link_form.relationship_type }}
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-check">
+                        {{ student_link_form.is_primary }}
+                        <span class="form-check-label">Primary contact</span>
+                    </label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                Add student
+            </button>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table card-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Student number</th>
+                    <th>Relationship</th>
+                    <th>Primary contact</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for link in student_links %}
+                <tr>
+                    <td>
+                        <a href="{% url 'account_detail' 'students' link.student.student_number %}">
+                            {{ link.student.user.get_full_name }}
+                        </a>
+                    </td>
+                    <td>{{ link.student.student_number }}</td>
+                    <td>{{ link.relationship_type|default:"—" }}</td>
+                    <td>{% if link.is_primary %}Yes{% else %}No{% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-secondary text-center">
+                        No students linked to this guardian.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
+

@@ -1,0 +1,70 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_content %}
+<div class="page-header mb-3">
+    <h2 class="page-title">Payment History</h2>
+    <div class="text-secondary">View recorded tuition payments.</div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2">
+            <div class="col-md-10">
+                <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Search student or guardian...">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-outline-primary w-100">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Guardian</th>
+                    <th>Billing Period</th>
+                    <th>Amount Paid</th>
+                    <th>Method</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr>
+                    <td>{{ payment.date_paid|date:"d M Y" }}</td>
+                    <td>
+                        {% if payment.tuition %}
+                        {{ payment.tuition.class_placement.student.user.first_name }}
+                        {{ payment.tuition.class_placement.student.user.last_name }}
+                        {% else %}
+                        <span class="text-secondary">Not linked to tuition</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ payment.guardian.user.first_name }}
+                        {{ payment.guardian.user.last_name }}
+                    </td>
+                    <td>
+                        {% if payment.tuition %}
+                        {{ payment.tuition.billing_period }}
+                        {% else %}
+                        —
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold">{{ payment.amount_paid|floatformat:2 }}</td>
+                    <td>{{ payment.method|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-secondary py-4">No payments found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock dashboard_content %}

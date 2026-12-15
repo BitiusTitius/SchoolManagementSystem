@@ -1,0 +1,264 @@
+{% extends "portals/base_portal.html" %}
+
+{% block title %}Guardian Portal{% endblock %}
+
+{% block portal_content %}
+<div class="page-header mb-4">
+    <h2 class="page-title">Guardian Portal</h2>
+    <div class="text-secondary">
+        Welcome, {{ request.user.first_name }}.
+        Guardian number: {{ guardian.guardian_number }}
+    </div>
+</div>
+
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">My Children</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Student</th><th>Student Number</th><th>Email</th></tr></thead>
+                    <tbody>
+                    {% for child in children %}
+                        <tr>
+                            <td>{{ child.user.get_full_name }}</td>
+                            <td>{{ child.student_number }}</td>
+                            <td>{{ child.user.email }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-secondary">No linked students found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Child Overview</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Attendance Rate</th>
+                            <th>Average Assessment</th>
+                            <th>Outstanding Tuition</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for child in children %}
+                        <tr>
+                            <td>
+                                <strong>{{ child.user.get_full_name }}</strong>
+                                <div class="text-secondary">{{ child.student_number }}</div>
+                            </td>
+                            <td>
+                                {% if child.portal_summary.attendance_rate != None %}
+                                    {{ child.portal_summary.attendance_rate }}%
+                                    <div class="text-secondary">
+                                        {{ child.portal_summary.attendance_total }} records
+                                    </div>
+                                {% else %}
+                                    No attendance data
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if child.portal_summary.average_score != None %}
+                                    {{ child.portal_summary.average_score }}%
+                                    <div class="text-secondary">
+                                        {{ child.portal_summary.graded_assessments }} graded assessments
+                                    </div>
+                                {% else %}
+                                    No graded assessments
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ child.portal_summary.outstanding_balance|floatformat:2 }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-secondary">
+                                No linked students found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% for child in children %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">{{ child.user.get_full_name }} — Overview</h3>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="text-secondary">Attendance</div>
+                        {% if child.attendance_rate != None %}
+                            <div class="h2 mb-0">{{ child.attendance_rate }}%</div>
+                            <div class="text-secondary">
+                                {{ child.attendance_attended }} of {{ child.attendance_total }} recorded sessions
+                            </div>
+                        {% else %}
+                            <div class="text-secondary">No attendance records yet</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-secondary">Academic Average</div>
+                        {% if child.academic_average != None %}
+                            <div class="h2 mb-0">{{ child.academic_average }}%</div>
+                            <div class="text-secondary">Average of graded assessments</div>
+                        {% else %}
+                            <div class="text-secondary">No graded assessments yet</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-secondary">Outstanding Tuition</div>
+                        <div class="h2 mb-0">{{ child.outstanding_balance|floatformat:2 }}</div>
+                        <div class="text-secondary">Remaining balance</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Class Placements</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Student</th><th>Class</th><th>Academic Year</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for p in placements %}
+                        <tr>
+                            <td>{{ p.student.user.get_full_name }}</td>
+                            <td>{{ p.school_class }}</td>
+                            <td>{{ p.school_class.academic_year }}</td>
+                            <td>{{ p.status }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-secondary">No class placements found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Recent Attendance</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Student</th><th>Date</th><th>Class</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for a in attendance %}
+                        <tr>
+                            <td>{{ a.class_placement.student.user.get_full_name }}</td>
+                            <td>{{ a.date_attended }}</td>
+                            <td>{{ a.class_placement.school_class }}</td>
+                            <td>{{ a.status }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-secondary">No attendance records found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Academic Performance</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Student</th><th>Assessment</th><th>Subject</th><th>Score</th><th>Feedback</th></tr></thead>
+                    <tbody>
+                    {% for s in submissions %}
+                        <tr>
+                            <td>{{ s.class_placement.student.user.get_full_name }}</td>
+                            <td>{{ s.assessment.title|default:"Assessment" }}</td>
+                            <td>{{ s.assessment.teaching.subject }}</td>
+                            <td>{% if s.grade.score != None %}{{ s.grade.score }} / {{ s.assessment.max_score }}{% else %}Not graded{% endif %}</td>
+                            <td>{{ s.grade.feedback|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-secondary">No assessment records found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Tuition Balances</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Student</th><th>Period</th><th>Amount Due</th><th>Paid</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead>
+                    <tbody>
+                    {% for t in tuition_records %}
+                        <tr>
+                            <td>{{ t.class_placement.student.user.get_full_name }}</td>
+                            <td>{{ t.billing_period }}</td>
+                            <td>{{ t.amount_due }}</td>
+                            <td>{{ t.total_paid }}</td>
+                            <td>{{ t.balance }}</td>
+                            <td>{{ t.status }}</td>
+                            <td>
+                                {% if t.balance > 0 %}
+                                    <a href="{% url 'guardian_tuition_payment' t.tuition_id %}"
+                                       class="btn btn-sm btn-primary">
+                                        Pay Tuition
+                                    </a>
+                                {% else %}
+                                    <span class="text-success">Paid</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="text-secondary">No tuition records found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">My Payment History</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Date</th><th>Student</th><th>Billing Period</th><th>Amount</th><th>Method</th></tr></thead>
+                    <tbody>
+                    {% for p in payments %}
+                        <tr>
+                            <td>{{ p.date_paid }}</td>
+                            <td>{{ p.tuition.class_placement.student.user.get_full_name|default:"—" }}</td>
+                            <td>{{ p.tuition.billing_period|default:"—" }}</td>
+                            <td>{{ p.amount_paid }}</td>
+                            <td>{{ p.method|default:"—" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-secondary">No payments found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

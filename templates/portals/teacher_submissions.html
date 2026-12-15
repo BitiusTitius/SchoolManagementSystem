@@ -1,0 +1,44 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Assessment Submissions{% endblock %}
+{% block portal_content %}
+<div class="page-header mb-4">
+    <h2 class="page-title">{{ assessment.title|default:"Assessment Submissions" }}</h2>
+    <p class="text-secondary">
+        {{ assessment.teaching.school_class }} — {{ assessment.teaching.subject }}
+    </p>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-outline-primary">Generate Missing Student Records</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr><th>Student</th><th>Student Number</th><th>Status</th><th>Score</th><th></th></tr>
+            </thead>
+            <tbody>
+            {% for s in submissions %}
+                <tr>
+                    <td>{{ s.class_placement.student.user.get_full_name }}</td>
+                    <td>{{ s.class_placement.student.student_number }}</td>
+                    <td>{{ s.status }}</td>
+                    <td>{{ s.grade.score|default:"—" }} / {{ assessment.max_score|default:"—" }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-primary" href="{% url 'teacher_grade_edit' s.submission_id %}">Grade</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center text-secondary">No submission records yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block body %}
+
+<div class="page">
+
+    <!-- Sidebar -->
+    <aside class="navbar navbar-vertical navbar-expand-lg" data-bs-theme="dark">
+        <div class="container-fluid">
+
+            <h1 class="navbar-brand navbar-brand-autodark">
+                <span class="navbar-brand-text">
+                    School Management
+                </span>
+            </h1>
+
+            <div class="collapse navbar-collapse show">
+                <ul class="navbar-nav pt-lg-3">
+
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'dashboard' %}">
+                            <span class="nav-link-icon">
+                                <i class="ti ti-dashboard"></i>
+                            </span>
+                            <span class="nav-link-title">Dashboard</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item mt-3">
+                        <div class="nav-link disabled text-uppercase">
+                            Management
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'student_list' %}">
+                            <span class="nav-link-icon"><i class="ti ti-users"></i></span>
+                            <span class="nav-link-title">Students</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'role_list' 'teachers' %}">
+                            <span class="nav-link-icon"><i class="ti ti-user"></i></span>
+                            <span class="nav-link-title">Teachers</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'role_list' 'guardians' %}">
+                            <span class="nav-link-icon"><i class="ti ti-users-group"></i></span>
+                            <span class="nav-link-title">Guardians</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'role_list' 'administrators' %}">
+                            <span class="nav-link-icon"><i class="ti ti-shield-check"></i></span>
+                            <span class="nav-link-title">Administrators</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item mt-3">
+                        <div class="nav-link disabled text-uppercase">
+                            Academics
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'academic_list' 'classes' %}">
+                            <span class="nav-link-icon"><i class="ti ti-school"></i></span>
+                            <span class="nav-link-title">Classes</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'placement_list' %}">
+                            <span class="nav-link-icon"><i class="ti ti-user-check"></i></span>
+                            <span class="nav-link-title">Class Placements</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'teaching_list' %}">
+                            <span class="nav-link-icon"><i class="ti ti-chalkboard"></i></span>
+                            <span class="nav-link-title">Teaching Assignments</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'academic_list' 'subjects' %}">
+                            <span class="nav-link-icon"><i class="ti ti-book"></i></span>
+                            <span class="nav-link-title">Subjects</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'academic_list' 'years' %}">
+                            <span class="nav-link-icon"><i class="ti ti-calendar"></i></span>
+                            <span class="nav-link-title">Academic Years</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'attendance_list' %}">
+                            <span class="nav-link-icon"><i class="ti ti-clipboard-check"></i></span>
+                            <span class="nav-link-title">Attendance Records</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'attendance_bulk' %}">
+                            <span class="nav-link-icon"><i class="ti ti-calendar-check"></i></span>
+                            <span class="nav-link-title">Take Attendance</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'assessment_list' %}">
+                            <span class="nav-link-icon"><i class="ti ti-report"></i></span>
+                            <span class="nav-link-title">Assessments & Grades</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item mt-3">
+                        <div class="nav-link disabled text-uppercase">
+                            Finance
+                        </div>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'tuition_list' %}">
+                            <span class="nav-link-icon"><i class="ti ti-wallet"></i></span>
+                            <span class="nav-link-title">Tuition Management</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'payment_list' %}">
+                            <span class="nav-link-icon"><i class="ti ti-receipt"></i></span>
+                            <span class="nav-link-title">Payment History</span>
+                        </a>
+                    </li>
+
+                </ul>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="page-wrapper">
+
+        <header class="navbar navbar-expand-md d-print-none">
+            <div class="container-xl">
+                <div class="navbar-nav flex-row order-md-last">
+                    <div class="nav-item">
+                        <span class="nav-link">
+                            {{ request.user.first_name }} {{ request.user.last_name }}
+                        </span>
+                    </div>
+
+                    <div class="nav-item">
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger btn-sm" type="submit">
+                                Log out
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="navbar-nav">
+                    <span class="navbar-brand">
+                        Administrator Portal
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-body">
+            <div class="container-xl">
+                {% block dashboard_content %}{% endblock %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_content %}
+<div class="page-header d-print-none mb-3">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">Take Attendance</h2>
+            <div class="text-secondary">Record attendance for an entire class.</div>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'attendance_list' %}" class="btn btn-outline-secondary">
+                Back to Attendance
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-5">
+                <label class="form-label required">Class</label>
+                <select name="class" class="form-select" required>
+                    <option value="">Select a class</option>
+                    {% for school_class in classes %}
+                        <option value="{{ school_class.pk }}"
+                            {% if selected_class == school_class.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ school_class.class_name }} — {{ school_class.academic_year }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label required">Attendance date</label>
+                <input type="date" name="date" class="form-control"
+                       value="{{ selected_date }}" required>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button class="btn btn-outline-primary w-100">Load Students</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_class %}
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="school_class" value="{{ selected_class }}">
+        <input type="hidden" name="date_attended" value="{{ selected_date }}">
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Student Roster</h3>
+                <div class="ms-auto text-secondary">
+                    {{ placements|length }} active students
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Student number</th>
+                            <th style="min-width: 180px;">Attendance status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for placement in placements %}
+                            <tr>
+                                <td>
+                                    {{ placement.student.user.first_name }}
+                                    {{ placement.student.user.last_name }}
+                                </td>
+                                <td>{{ placement.student.student_number }}</td>
+                                <td>
+                                    <select name="status_{{ placement.class_placement_id }}"
+                                            class="form-select" required>
+                                        {% for value, label in statuses %}
+                                            <option value="{{ value }}"
+                                                {% if placement.attendance_status == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-secondary py-4">
+                                    No active students are assigned to this class.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if placements %}
+                <div class="card-footer text-end">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-device-floppy me-1"></i> Save Attendance
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </form>
+{% endif %}
+{% endblock dashboard_content %}

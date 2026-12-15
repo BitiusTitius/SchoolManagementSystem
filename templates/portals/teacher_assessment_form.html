@@ -1,0 +1,17 @@
+{% extends "portals/base_portal.html" %}
+{% block title %}Create Assessment{% endblock %}
+{% block portal_content %}
+<div class="page-header mb-4">
+    <h2 class="page-title">Create Assessment</h2>
+</div>
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary">Create Assessment</button>
+            <a href="{% url 'teacher_portal' %}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,307 @@
+{% extends "portals/base_portal.html" %}
+
+{% block title %}Student Portal{% endblock %}
+
+{% block portal_content %}
+<div class="page-header mb-4">
+    <h2 class="page-title">Student Portal</h2>
+    <div class="text-secondary">
+        Welcome, {{ request.user.first_name }}.
+        Student number: {{ student.student_number }}
+    </div>
+</div>
+
+<div class="row row-cards">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">My Classes</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Class</th><th>Grade</th><th>Academic Year</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for p in placements %}
+                        <tr>
+                            <td>{{ p.school_class.class_name }}</td>
+                            <td>{{ p.school_class.grade_level|default:"—" }}</td>
+                            <td>{{ p.school_class.academic_year }}</td>
+                            <td>{{ p.status }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-secondary">No class placements found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="row row-cards mb-3">
+            <div class="col-sm-6 col-lg-3">
+                <div class="card"><div class="card-body">
+                    <div class="subheader">Present</div>
+                    <div class="h1 mb-0">{{ attendance_summary.present }}</div>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card"><div class="card-body">
+                    <div class="subheader">Late</div>
+                    <div class="h1 mb-0">{{ attendance_summary.late }}</div>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card"><div class="card-body">
+                    <div class="subheader">Absent</div>
+                    <div class="h1 mb-0">{{ attendance_summary.absent }}</div>
+                </div></div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="card"><div class="card-body">
+                    <div class="subheader">Attendance Rate</div>
+                    <div class="h1 mb-0">
+                        {% if attendance_summary.rate != None %}{{ attendance_summary.rate }}%{% else %}—{% endif %}
+                    </div>
+                    <div class="text-secondary small">Excused sessions excluded</div>
+                </div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Recent Attendance</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Date</th><th>Class</th><th>Status</th></tr></thead>
+                    <tbody>
+                    {% for a in attendance %}
+                        <tr>
+                            <td>{{ a.date_attended }}</td>
+                            <td>{{ a.class_placement.school_class }}</td>
+                            <td>{{ a.status }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-secondary">No attendance records found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Academic Overview</h3></div>
+            <div class="card-body">
+                <div class="row row-cards">
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="subheader">Overall Average</div>
+                        <div class="h1 mb-0">
+                            {% if academic_summary.overall_average != None %}{{ academic_summary.overall_average }}%{% else %}—{% endif %}
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="subheader">Upcoming</div>
+                        <div class="h1 mb-0">{{ academic_summary.upcoming_count }}</div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="subheader">Overdue</div>
+                        <div class="h1 mb-0">{{ academic_summary.overdue_count }}</div>
+                    </div>
+                    <div class="col-sm-6 col-lg-3">
+                        <div class="subheader">Submitted / Graded</div>
+                        <div class="h1 mb-0">{{ academic_summary.submitted_count }} / {{ academic_summary.graded_count }}</div>
+                    </div>
+                </div>
+                <div class="text-secondary small mt-3">
+                    Averages are calculated from graded assessments as percentages of their maximum scores.
+                    Each assessment is weighted equally.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Subject Performance</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Subject</th><th>Graded Assessments</th><th>Average</th></tr></thead>
+                    <tbody>
+                    {% for item in subject_performance %}
+                        <tr>
+                            <td>{{ item.subject }}</td>
+                            <td>{{ item.graded_count }}</td>
+                            <td><strong>{{ item.average }}%</strong></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-secondary">No graded assessments yet.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Upcoming Assessments</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Assessment</th><th>Subject</th><th>Due Date</th></tr></thead>
+                    <tbody>
+                    {% for s in upcoming_assessments %}
+                        <tr>
+                            <td>{{ s.assessment.title|default:"Assessment" }}</td>
+                            <td>{{ s.assessment.teaching.subject }}</td>
+                            <td>{{ s.assessment.date_due }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-secondary">No upcoming submissions.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Overdue Missing Submissions</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead><tr><th>Assessment</th><th>Subject</th><th>Due Date</th><th>Action</th></tr></thead>
+                    <tbody>
+                    {% for s in overdue_assessments %}
+                        <tr>
+                            <td>{{ s.assessment.title|default:"Assessment" }}</td>
+                            <td>{{ s.assessment.teaching.subject }}</td>
+                            <td>{{ s.assessment.date_due }}</td>
+                            <td>
+                                {% if s.status != "Graded" %}
+                                    <a href="{% url 'student_submission' s.submission_id %}" class="btn btn-sm btn-primary">Upload</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="text-secondary">No overdue missing submissions.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Assessments and Grades</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Assessment</th><th>Subject</th><th>Due Date</th>
+                            <th>Submission</th><th>Score</th><th>Percentage</th>
+                            <th>Feedback</th><th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for s in submissions %}
+                        <tr>
+                            <td>{{ s.assessment.title|default:"Assessment" }}</td>
+                            <td>{{ s.assessment.teaching.subject }}</td>
+                            <td>{{ s.assessment.date_due|default:"—" }}</td>
+                            <td>
+                                {% if s.is_submitted %}
+                                    <span class="badge bg-success">Submitted</span>
+                                {% elif s.is_overdue %}
+                                    <span class="badge bg-danger">Overdue</span>
+                                {% else %}
+                                    <span class="badge bg-warning">Not submitted</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if s.grade.score != None %}
+                                    {{ s.grade.score }} / {{ s.assessment.max_score }}
+                                {% else %}
+                                    Not graded
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if s.score_percentage != None %}
+                                    {{ s.score_percentage }}%
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+                            <td>{{ s.grade.feedback|default:"—" }}</td>
+                            <td>
+                                {% if s.is_submitted %}
+                                    <a href="{% url 'student_file_download' s.submission_id %}" class="btn btn-sm btn-outline-primary mb-1">Download</a>
+                                {% endif %}
+                                {% if s.status != "Graded" %}
+                                    <a href="{% url 'student_submission' s.submission_id %}" class="btn btn-sm btn-primary">
+                                        {% if s.is_submitted %}Replace{% else %}Upload{% endif %}
+                                    </a>
+                                {% else %}
+                                    <span class="text-secondary">Graded</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="8" class="text-secondary">No assessments found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Tuition</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr><th>Billing Period</th><th>Amount Due</th><th>Paid</th><th>Balance</th><th>Status</th><th>Due Date</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for t in tuition_records %}
+                        <tr>
+                            <td>{{ t.billing_period }}</td><td>{{ t.amount_due }}</td>
+                            <td>{{ t.total_paid }}</td><td>{{ t.balance }}</td>
+                            <td>{{ t.status }}</td><td>{{ t.date_due }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6" class="text-secondary">No tuition records found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">Payment History</h3></div>
+            <div class="table-responsive">
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr><th>Date Paid</th><th>Billing Period</th><th>Amount Paid</th><th>Payment Method</th><th>Payment ID</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for payment in payments %}
+                        <tr>
+                            <td>{{ payment.date_paid }}</td>
+                            <td>{{ payment.tuition.billing_period|default:"—" }}</td>
+                            <td>{{ payment.amount_paid }}</td>
+                            <td>{{ payment.method|default:"—" }}</td>
+                            <td>{{ payment.payment_id }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="5" class="text-secondary">No payment records found.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

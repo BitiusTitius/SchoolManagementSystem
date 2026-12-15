@@ -1,0 +1,122 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block dashboard_content %}
+<div class="page-header mb-3">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">Assessment Submissions</h2>
+            <div class="text-secondary">
+                {{ assessment.title }} — {{ assessment.teaching.school_class.class_name }}
+                / {{ assessment.teaching.subject.subject_name }}
+            </div>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'assessment_edit' assessment.assessment_id %}"
+               class="btn btn-outline-secondary">Edit Assessment</a>
+            <a href="{% url 'assessment_list' %}"
+               class="btn btn-outline-secondary">Back</a>
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="text-secondary">Maximum score</div>
+                <strong>{{ assessment.max_score|default:"Not specified" }}</strong>
+            </div>
+            <div class="col-md-3">
+                <div class="text-secondary">Due date</div>
+                <strong>{{ assessment.date_due|date:"d M Y"|default:"Not specified" }}</strong>
+            </div>
+            <div class="col-md-3">
+                <div class="text-secondary">Total submissions</div>
+                <strong>{{ submissions|length }}</strong>
+            </div>
+            <div class="col-md-3">
+                <div class="text-secondary">Subject</div>
+                <strong>{{ assessment.teaching.subject.subject_name }}</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+            <strong>Generate student submission records</strong>
+            <div class="text-secondary small">
+                Creates records for active students who do not already have one.
+            </div>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary">
+                <i class="ti ti-users-plus me-1"></i> Generate Records
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Student number</th>
+                    <th>Status</th>
+                    <th>Score</th>
+                    <th>Feedback</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                    <tr>
+                        <td>
+                            {{ submission.class_placement.student.user.first_name }}
+                            {{ submission.class_placement.student.user.last_name }}
+                        </td>
+                        <td>{{ submission.class_placement.student.student_number }}</td>
+                        <td>
+                            {% if submission.status == "Graded" %}
+                                <span class="badge bg-success-lt">Graded</span>
+                            {% else %}
+                                <span class="badge bg-warning-lt">Ungraded</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if submission.grade.score != None %}
+                                {{ submission.grade.score }} / {{ assessment.max_score|default:"—" }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                        <td>{{ submission.grade.feedback|default:"—"|truncatechars:55 }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'grade_edit' submission.submission_id %}"
+                               class="btn btn-sm btn-outline-primary">
+                                {% if submission.status == "Graded" %}Edit Grade{% else %}Grade{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-4">
+                            No submission records yet. Generate records to get started.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock dashboard_content %}

@@ -1,0 +1,142 @@
+{% extends "dashboard/base_dashboard.html" %}
+
+{% block title %}{{ config.plural }} | School Management System{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-header mb-4">
+    <div class="row align-items-center">
+        <div class="col">
+            <h2 class="page-title">{{ config.plural }}</h2>
+            <div class="text-secondary">Manage registered {{ config.plural|lower }}.</div>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'account_create' role %}" class="btn btn-primary">
+                Add {{ config.singular }}
+            </a>
+        </div>
+    </div>
+</div>
+
+{% for message in messages %}
+<div class="alert alert-{{ message.tags }}">{{ message }}</div>
+{% endfor %}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">{{ config.singular }} directory</h3>
+    </div>
+
+    <div class="card-body border-bottom">
+        <form method="get">
+            <div class="row g-2">
+                <div class="col">
+                    <input type="text" name="search" class="form-control"
+                           placeholder="Search by name, number or email..."
+                           value="{{ search }}">
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-select">
+                        <option value="all" {% if status == "all" %}selected{% endif %}>All accounts</option>
+                        <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary">Search</button>
+                    <a href="{% url 'role_list' role %}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table card-table table-vcenter">
+            <thead>
+                <tr>
+                    <th>Identification number</th>
+                    <th>First name</th>
+                    <th>Last name</th>
+                    {% if role == "guardians" %}<th>Students</th>{% endif %}
+                    <th>Email</th>
+                    <th>Gender</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for account in page_obj %}
+                <tr>
+                    <td>{{ account.pk }}</td>
+                    <td>{{ account.user.first_name }}</td>
+                    <td>{{ account.user.last_name }}</td>
+                    {% if role == "guardians" %}
+                    <td>
+                        {% for link in account.studentguardian_set.all %}
+                            <a href="{% url 'account_detail' 'students' link.student.student_number %}">
+                                {{ link.student.user.get_full_name }} ({{ link.student.student_number }})
+                            </a>{% if not forloop.last %}<br>{% endif %}
+                        {% empty %}
+                            <span class="text-secondary">No linked students</span>
+                        {% endfor %}
+                    </td>
+                    {% endif %}
+                    <td>{{ account.user.email }}</td>
+                    <td>{{ account.user.get_gender_display }}</td>
+                    <td>
+                        {% if account.user.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'account_detail' role account.pk %}"
+                           class="btn btn-sm btn-outline-primary">View</a>
+                        <a href="{% url 'account_edit' role account.pk %}"
+                           class="btn btn-sm btn-outline-secondary">Edit</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{% if role == 'guardians' %}8{% else %}7{% endif %}" class="text-center text-secondary py-4">
+                        No {{ config.plural|lower }} found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card-footer d-flex align-items-center">
+        <span class="text-secondary">
+            {{ page_obj.paginator.count }} account(s)
+        </span>
+
+        <ul class="pagination m-0 ms-auto">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.previous_page_number }}&search={{ search|urlencode }}&status={{ status }}">
+                    Previous
+                </a>
+            </li>
+            {% endif %}
+
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }}</span>
+            </li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="?page={{ page_obj.next_page_number }}&search={{ search|urlencode }}&status={{ status }}">
+                    Next
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+
+{% endblock %}
